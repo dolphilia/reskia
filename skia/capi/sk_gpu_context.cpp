@@ -28,10 +28,6 @@
 #include <string_view>
 #include <vector>
 
-#if defined(SK_VULKAN)
-#include "include/gpu/vk/GrVkBackendContext.h"
-#endif
-
 #if defined(SK_GRAPHITE)
 #include "include/gpu/graphite/Context.h"
 #include "include/gpu/graphite/ContextOptions.h"
@@ -71,6 +67,13 @@
 #include "include/gpu/ganesh/GrExternalTextureGenerator.h"
 #include "include/gpu/ganesh/mock/GrMockTypes.h"
 #include "include/private/chromium/GrSurfaceCharacterization.h"
+#endif
+
+#if defined(SK_GANESH) && defined(SK_GL)
+#include "include/gpu/ganesh/gl/GrGLAssembleInterface.h"
+#include "include/gpu/ganesh/gl/GrGLDirectContext.h"
+#include "src/gpu/ganesh/gl/GrGLDefines.h"
+#include "src/gpu/ganesh/gl/GrGLUtil.h"
 #endif
 
 #if defined(SK_GANESH) && defined(SK_METAL) && defined(__APPLE__)
@@ -564,6 +567,27 @@ reskia_direct_context_t *Reskia_GaneshContext_MakeMetal(void *device, void *queu
 #else
     (void) device;
     (void) queue;
+    return nullptr;
+#endif
+}
+
+reskia_direct_context_t *Reskia_GaneshContext_MakeGLES(reskia_gles_get_proc_t get_proc, void *user_data) {
+#if defined(SK_GANESH) && defined(SK_GL)
+    if (get_proc == nullptr) {
+        return nullptr;
+    }
+    auto interface = GrGLMakeAssembledGLESInterface(user_data, get_proc);
+    if (!interface || !interface->fFunctions.fGetString) {
+        return nullptr;
+    }
+    const auto *version = reinterpret_cast<const char *>(interface->fFunctions.fGetString(GR_GL_VERSION));
+    if (GrGLGetStandardInUseFromString(version) != kGLES_GrGLStandard) {
+        return nullptr;
+    }
+    return reinterpret_cast<reskia_direct_context_t *>(GrDirectContexts::MakeGL(std::move(interface)).release());
+#else
+    (void) get_proc;
+    (void) user_data;
     return nullptr;
 #endif
 }

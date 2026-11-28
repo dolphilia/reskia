@@ -31,7 +31,7 @@
 #include "../handles/static_sk_i_size-internal.h"
 #endif
 
-#if defined(SK_GANESH) && __has_include("include/third_party/vulkan/vulkan/vulkan_core.h")
+#if defined(SK_GANESH) && defined(SK_VULKAN)
 #define RESKIA_HAS_GR_BACKEND_DRAWABLE_INFO 1
 #include "include/gpu/ganesh/vk/GrBackendDrawableInfo.h"
 #endif
@@ -123,6 +123,10 @@ skgpu::Protected to_protected(reskia_skgpu_protected_t is_protected) {
 
 reskia_gpu_backend_api_t to_reskia_backend_api(GrBackendApi backend) {
     switch (backend) {
+#if defined(SK_GL)
+        case GrBackendApi::kOpenGL:
+            return RESKIA_GPU_BACKEND_API_OPENGL;
+#endif
         case GrBackendApi::kMetal:
             return RESKIA_GPU_BACKEND_API_METAL;
         case GrBackendApi::kVulkan:

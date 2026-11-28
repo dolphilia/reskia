@@ -871,13 +871,19 @@ if(RESKIA_ENABLE_GPU_GANESH OR RESKIA_ENABLE_GPU_GRAPHITE)
     endif()
     if(NOT WIN32)
         list(FILTER _reskia_gpu_sources EXCLUDE REGEX "^src/gpu/ganesh/d3d/")
-        list(FILTER _reskia_gpu_sources EXCLUDE REGEX "^src/gpu/ganesh/gl/win/")
     endif()
 
     list(FILTER _reskia_gpu_sources EXCLUDE REGEX "^src/gpu/ganesh/GrAHardwareBuffer")
-    list(FILTER _reskia_gpu_sources EXCLUDE REGEX "^src/gpu/ganesh/gl/android/")
     list(FILTER _reskia_gpu_sources EXCLUDE REGEX "^src/gpu/ganesh/gl/")
-    list(FILTER _reskia_gpu_sources EXCLUDE REGEX "^src/gpu/ganesh/gl/webgl/")
+    if(RESKIA_ENABLE_GPU_GLES)
+        # Only the portable GL sources and the null native interface are needed.
+        file(GLOB _reskia_gles_sources CONFIGURE_DEPENDS
+                RELATIVE "${PROJECT_SOURCE_DIR}"
+                "${PROJECT_SOURCE_DIR}/src/gpu/ganesh/gl/*.cpp"
+                "${PROJECT_SOURCE_DIR}/src/gpu/ganesh/gl/builders/*.cpp")
+        list(FILTER _reskia_gles_sources EXCLUDE REGEX "/AHardwareBufferGL[.]cpp$")
+        list(APPEND _reskia_gpu_sources ${_reskia_gles_sources})
+    endif()
 
     list(REMOVE_DUPLICATES _reskia_gpu_sources)
     if(NOT _reskia_gpu_sources)

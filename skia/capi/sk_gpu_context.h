@@ -65,6 +65,8 @@ typedef int32_t reskia_graphite_insert_status_t;
 typedef struct reskia_graphite_insert_status_info_t reskia_graphite_insert_status_info_t;
 typedef int32_t reskia_graphite_yuv_color_space_t;
 typedef uint32_t reskia_gpu_stats_flags_t;
+typedef void (*reskia_gles_proc_t)(void);
+typedef reskia_gles_proc_t (*reskia_gles_get_proc_t)(void *user_data, const char *name);
 typedef void (*reskia_shader_error_proc_t)(void *user_data, const char *shader, const char *errors);
 typedef void (*reskia_graphite_finished_proc_t)(void *user_data, int32_t result);
 typedef void (*reskia_graphite_release_proc_t)(void *user_data);
@@ -95,6 +97,17 @@ extern "C" {
  * Owned: release with Reskia_DirectContext_Release. (void *device, void *queue) -> GrDirectContext *
  */
 reskia_direct_context_t *Reskia_GaneshContext_MakeMetal(void *device, void *queue);
+
+/**
+ * Create an owned Ganesh context for the OpenGL ES context current on this thread.
+ * The loader is called only during this call. Return NULL for unavailable symbols.
+ * Keep the resolved functions and the GLES context alive and use the same current
+ * context on the owning thread for drawing, flushing and releasing Ganesh objects.
+ * Release with Reskia_DirectContext_Release. The caller owns the GLES context.
+ * Returns NULL when GLES is disabled, required symbols are missing or setup fails.
+ */
+reskia_direct_context_t *Reskia_GaneshContext_MakeGLES(reskia_gles_get_proc_t get_proc, void *user_data);
+
 reskia_direct_context_t *GrDirectContext_MakeMock(); // owned; unavailable Ganesh returns NULL
 void Reskia_DirectContext_FlushAndSubmit(reskia_direct_context_t *ctx, bool sync_cpu); // (GrDirectContext *ctx, bool sync_cpu)
 void Reskia_DirectContext_Abandon(reskia_direct_context_t *ctx); // (GrDirectContext *ctx)

@@ -919,6 +919,37 @@ if(RESKIA_BUILD_TESTS)
         add_test(NAME c_skia_paragraph_typeface_font_provider_capi_smoke COMMAND test_paragraph_typeface_font_provider_capi_smoke)
     endif()
 
+    add_executable(test_gles_capi_contract test/test_gles_capi_contract.c)
+    set_target_properties(test_gles_capi_contract PROPERTIES
+            C_STANDARD 17 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+    target_include_directories(test_gles_capi_contract PRIVATE ${RESKIA_PUBLIC_INCLUDE_DIRS})
+    target_compile_definitions(test_gles_capi_contract PRIVATE
+            RESKIA_TEST_GPU_GLES=$<BOOL:${RESKIA_ENABLE_GPU_GLES}>)
+    target_link_libraries(test_gles_capi_contract PRIVATE reskia)
+    add_test(NAME c_skia_gles_capi_contract COMMAND test_gles_capi_contract)
+
+    if(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND RESKIA_ENABLE_GPU_GLES)
+        set(RESKIA_ANGLE_TEST_INCLUDE_DIR "" CACHE PATH "ANGLE headers for the optional EGL smoke test")
+        set(RESKIA_ANGLE_TEST_EGL_LIBRARY "" CACHE FILEPATH "ANGLE libEGL.dylib for the optional EGL smoke test")
+        if(RESKIA_ANGLE_TEST_INCLUDE_DIR OR RESKIA_ANGLE_TEST_EGL_LIBRARY)
+            if(NOT EXISTS "${RESKIA_ANGLE_TEST_INCLUDE_DIR}/EGL/eglext_angle.h" OR
+               NOT EXISTS "${RESKIA_ANGLE_TEST_EGL_LIBRARY}")
+                message(FATAL_ERROR "Provide both ANGLE test paths (include directory and libEGL.dylib).")
+            endif()
+            enable_language(OBJC)
+            add_executable(test_angle_metal_capi_smoke
+                    test/test_angle_metal_capi_smoke.c test/test_angle_metal_window.m)
+            set_target_properties(test_angle_metal_capi_smoke PROPERTIES
+                    C_STANDARD 17 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+            target_include_directories(test_angle_metal_capi_smoke PRIVATE
+                    ${RESKIA_PUBLIC_INCLUDE_DIRS} "${RESKIA_ANGLE_TEST_INCLUDE_DIR}")
+            target_link_libraries(test_angle_metal_capi_smoke PRIVATE
+                    reskia "-framework Cocoa" "-framework QuartzCore" ${CMAKE_DL_LIBS})
+            add_test(NAME c_skia_angle_metal_pbuffer
+                    COMMAND test_angle_metal_capi_smoke "${RESKIA_ANGLE_TEST_EGL_LIBRARY}")
+        endif()
+    endif()
+
     if(APPLE AND RESKIA_ENABLE_GPU_GANESH AND RESKIA_ENABLE_GPU_METAL)
         add_executable(test_gpu_surface_capi_smoke test/test_gpu_surface_capi_smoke.mm)
         target_include_directories(test_gpu_surface_capi_smoke PRIVATE

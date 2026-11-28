@@ -4,12 +4,19 @@
 
 #include "sk_surface_gpu.h"
 
+#include <utility>
+
 #include "include/core/SkSurface.h"
 #include "include/gpu/GpuTypes.h"
 
 #if defined(SK_GANESH)
 #include "include/gpu/ganesh/GrBackendSurface.h"
 #include "include/gpu/ganesh/SkSurfaceGanesh.h"
+#endif
+
+#if defined(SK_GANESH) && defined(SK_GL)
+#include "include/gpu/ganesh/GrDirectContext.h"
+#include "include/gpu/ganesh/gl/GrGLBackendSurface.h"
 #endif
 
 #if defined(SK_GRAPHITE)
@@ -38,6 +45,12 @@ bool reskia_gpu_backend_enabled(reskia_gpu_backend_api_t backend_api) {
 #endif
         case RESKIA_GPU_BACKEND_API_VULKAN:
 #if defined(SK_VULKAN)
+            return true;
+#else
+            return false;
+#endif
+        case RESKIA_GPU_BACKEND_API_OPENGL:
+#if defined(SK_GL)
             return true;
 #else
             return false;
@@ -149,6 +162,55 @@ reskia_gpu_surface_status_t Reskia_GaneshSurface_WrapBackendRenderTarget(reskia_
 #endif
 }
 
+reskia_gpu_surface_status_t Reskia_GaneshSurface_WrapGLFramebuffer(
+        reskia_direct_context_t *ctx, const reskia_gpu_gl_framebuffer_t *framebuffer,
+        reskia_gpu_surface_origin_t origin, reskia_image_info_color_type_t color_type,
+        sk_color_space_t color_space, const reskia_surface_props_t *surface_props, sk_surface_t *out_surface) {
+    if (out_surface != nullptr) {
+        *out_surface = 0;
+    }
+    if (ctx == nullptr || framebuffer == nullptr || out_surface == nullptr ||
+        framebuffer->width <= 0 || framebuffer->height <= 0 || framebuffer->internal_format == 0 ||
+        framebuffer->sample_count < 0 ||
+        (framebuffer->stencil_bits != 0 && framebuffer->stencil_bits != 8 && framebuffer->stencil_bits != 16) ||
+        (origin != RESKIA_GPU_SURFACE_ORIGIN_TOP_LEFT && origin != RESKIA_GPU_SURFACE_ORIGIN_BOTTOM_LEFT) ||
+        color_type <= kUnknown_SkColorType || color_type > kLastEnum_SkColorType) {
+        return RESKIA_GPU_SURFACE_STATUS_INVALID_ARGUMENT;
+    }
+
+#if defined(SK_GANESH) && defined(SK_GL)
+    auto *context = reinterpret_cast<GrDirectContext *>(ctx);
+    if (context->backend() != GrBackendApi::kOpenGL) {
+        return RESKIA_GPU_SURFACE_STATUS_BACKEND_MISMATCH;
+    }
+    auto space = static_sk_color_space_get_entity(color_space);
+    if (color_space != 0 && !space) {
+        return RESKIA_GPU_SURFACE_STATUS_INVALID_ARGUMENT;
+    }
+    const GrGLFramebufferInfo info{framebuffer->framebuffer_id, framebuffer->internal_format};
+    const auto target = GrBackendRenderTargets::MakeGL(framebuffer->width,
+                                                       framebuffer->height,
+                                                       framebuffer->sample_count,
+                                                       framebuffer->stencil_bits,
+                                                       info);
+    auto surface = SkSurfaces::WrapBackendRenderTarget(context,
+                                                       target,
+                                                       static_cast<GrSurfaceOrigin>(origin),
+                                                       static_cast<SkColorType>(color_type),
+                                                       std::move(space),
+                                                       reinterpret_cast<const SkSurfaceProps *>(surface_props));
+    if (!surface) {
+        return RESKIA_GPU_SURFACE_STATUS_FAILED;
+    }
+    *out_surface = static_sk_surface_make(std::move(surface));
+    return RESKIA_GPU_SURFACE_STATUS_OK;
+#else
+    (void) color_space;
+    (void) surface_props;
+    return RESKIA_GPU_SURFACE_STATUS_UNSUPPORTED;
+#endif
+}
+
 reskia_gpu_surface_status_t Reskia_GraphiteSurface_MakeRenderTarget(reskia_graphite_recorder_t *recorder, const reskia_image_info_t *image_info, bool mipmapped, const reskia_surface_props_t *surface_props, sk_surface_t *out_surface) {
     reskia_gpu_surface_init_out(out_surface);
 
@@ -181,7 +243,8 @@ reskia_gpu_surface_status_t Reskia_GraphiteSurface_WrapBackendTexture(reskia_gra
     if (recorder == nullptr || backend_texture == nullptr || backend_texture->backend_texture == nullptr || out_surface == nullptr) {
         return RESKIA_GPU_SURFACE_STATUS_INVALID_ARGUMENT;
     }
-    if (!reskia_gpu_backend_enabled(backend_texture->backend_api)) {
+    if (backend_texture->backend_api == RESKIA_GPU_BACKEND_API_OPENGL ||
+        !reskia_gpu_backend_enabled(backend_texture->backend_api)) {
         return RESKIA_GPU_SURFACE_STATUS_BACKEND_MISMATCH;
     }
 

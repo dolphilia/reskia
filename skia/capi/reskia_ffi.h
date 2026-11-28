@@ -1,6 +1,7 @@
 #ifndef RAIA_SKIA_RESKIA_FFI_H
 #define RAIA_SKIA_RESKIA_FFI_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
