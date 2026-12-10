@@ -46,7 +46,7 @@ bool SkPathMeasure_getSegment(reskia_path_measure_t *path_measure, float startD,
 bool SkPathMeasure_isClosed(reskia_path_measure_t *path_measure); // (SkPathMeasure *path_measure) -> bool
 bool SkPathMeasure_nextContour(reskia_path_measure_t *path_measure); // (SkPathMeasure *path_measure) -> bool
 const reskia_contour_measure_t *SkPathMeasure_currentMeasure(reskia_path_measure_t *path_measure); // borrowed pointer。NULL input returns NULL
-void SkPathMeasure_dump(reskia_path_measure_t *path_measure); // NULL input is no-op
+void SkPathMeasure_dump(reskia_path_measure_t *path_measure); // NULL input is no-op; also a no-op unless built with SK_DEBUG
 
 #ifdef __cplusplus
 }

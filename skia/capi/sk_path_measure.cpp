@@ -97,7 +97,9 @@ void SkPathMeasure_dump(reskia_path_measure_t *path_measure) {
     if (path_measure == nullptr) {
         return;
     }
+#ifdef SK_DEBUG
     reinterpret_cast<SkPathMeasure *>(path_measure)->dump();
+#endif
 }
 
 }
