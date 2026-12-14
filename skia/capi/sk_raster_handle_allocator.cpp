@@ -2,6 +2,7 @@
 // Created by dolphilia on 2024/01/10.
 //
 
+#include <memory>
 #include "sk_raster_handle_allocator.h"
 
 #include "include/core/SkSurfaceProps.h"

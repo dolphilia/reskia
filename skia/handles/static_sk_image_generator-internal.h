@@ -3,9 +3,7 @@
 #include <set>
 #include <map>
 #include "include/core/SkImageGenerator.h"
-#ifdef _WIN32
 #include <memory>
-#endif
 int static_sk_image_generator_make(std::unique_ptr<SkImageGenerator> value);
 void static_sk_image_generator_set(int key, std::unique_ptr<SkImageGenerator> value);
 SkImageGenerator* static_sk_image_generator_borrow_entity(int key);

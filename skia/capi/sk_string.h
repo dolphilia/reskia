@@ -59,7 +59,7 @@ void SkString_insertString(reskia_string_t *string, size_t offset, const reskia_
 void SkString_insertStringView(reskia_string_t *string, size_t offset, int str); // NULL string or invalid string_view handle is no-op.
 void SkString_insertUnichar(reskia_string_t *string, size_t offset, reskia_string_unichar_t unichar); // (SkString *string, size_t offset, SkUnichar unichar)
 void SkString_insertS32(reskia_string_t *string, size_t offset, int value); // (SkString *string, size_t offset, int32_t value)
-void SkString_insertS64(reskia_string_t *string, size_t offset, long long value, int minDigits); // (SkString *string, size_t offset, int64_t value, int minDigits)
+void SkString_insertS64(reskia_string_t *string, size_t offset, int64_t value, int minDigits); // (SkString *string, size_t offset, int64_t value, int minDigits)
 void SkString_insertU32(reskia_string_t *string, size_t offset, uint32_t value); // (SkString *string, size_t offset, uint32_t value)
 void SkString_insertU64(reskia_string_t *string, size_t offset, uint64_t value, int minDigits); // (SkString *string, size_t offset, uint64_t value, int minDigits)
 void SkString_insertHex(reskia_string_t *string, size_t offset, uint32_t value, int minDigits); // (SkString *string, size_t offset, uint32_t value, int minDigits)
@@ -71,7 +71,7 @@ void SkString_appendString(reskia_string_t *string, const reskia_string_t *str);
 void SkString_appendStringView(reskia_string_t *string, int str); // NULL string or invalid string_view handle is no-op.
 void SkString_appendUnichar(reskia_string_t *string, reskia_string_unichar_t uni); // (SkString *string, SkUnichar uni)
 void SkString_appendS32(reskia_string_t *string, int value); // (SkString *string, int32_t value)
-void SkString_appendS64(reskia_string_t *string, long long value, int minDigits); // (SkString *string, int64_t value, int minDigits)
+void SkString_appendS64(reskia_string_t *string, int64_t value, int minDigits); // (SkString *string, int64_t value, int minDigits)
 void SkString_appendU32(reskia_string_t *string, uint32_t value); // (SkString *string, uint32_t value)
 void SkString_appendU64(reskia_string_t *string, uint64_t value, int minDigits); // (SkString *string, uint64_t value, int minDigits)
 void SkString_appendHex(reskia_string_t *string, uint32_t value, int minDigits); // (SkString *string, uint32_t value, int minDigits)
